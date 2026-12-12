@@ -1,0 +1,4 @@
+model_family,roc_auc,pr_auc,brier_raw,brier_calibrated,ece_raw,ece_calibrated,p99_inference_latency_ms
+logreg,0.801393,0.87781,0.160516,0.159657,0.004578,0.0,0.0012
+lightgbm,0.802185,0.881904,0.169527,0.160535,0.058138,0.0,0.035
+histgbm_xgb,0.804776,0.881848,0.163539,0.159452,0.034686,0.0,0.016

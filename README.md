@@ -108,6 +108,36 @@ it measures their log-prob divergence. Backing manifest:
 Regenerate with `python -m posttrain_forge.rl.grpo --smoke` and
 `python scripts/plot_rl_curves.py`, then `python scripts/check_claims.py`.
 
+## Calibrated query-complexity router (LightGBM + SHAP + calibration + OPE)
+
+<!-- CLAIM: file=benchmarks/results/router_cv_calibration.csv -->
+<!-- CLAIM: file=benchmarks/results/router_calibration_methods.csv -->
+<!-- CLAIM: file=benchmarks/results/router_ope_frontier.csv -->
+<!-- CLAIM: file=assets/router_shap_calibration.png -->
+
+![Router SHAP calibration](assets/router_shap_calibration.png)
+
+Stratified 5-fold CV on the seeded 2,500-query synthetic corpus
+(`benchmarks/data/build_router_dataset.py`); features (TF-IDF+SVD) fitted
+strictly inside each training fold. Backing manifests:
+`benchmarks/results/router_cv_calibration.csv`,
+`router_calibration_methods.csv`, `router_ope_frontier.csv`.
+
+| model_family | roc_auc | pr_auc | brier_raw | brier_calibrated | ece_raw | ece_calibrated | p99_latency_ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| logreg | 0.801393 | 0.877810 | 0.160516 | 0.159657 | 0.004578 | 0.0 | 0.0022 |
+| lightgbm | 0.802185 | 0.881904 | 0.169527 | 0.160535 | 0.058138 | 0.0 | 0.0251 |
+| histgbm_xgb | 0.804776 | 0.881848 | 0.163539 | 0.159452 | 0.034686 | 0.0 | 0.0164 |
+
+OPE baselines (USD per 1,000 queries @ accuracy): `always_frontier`
+1264.14 @ 93.72%, `always_small` 12.65 @ 36.76%, `length_heuristic`
+12.65 @ 36.76%; the calibrated router sweeps the Pareto between them
+(tau 0.10..0.95). Regenerate with
+`python benchmarks/data/build_router_dataset.py`,
+`python -m posttrain_forge.router.train_router`,
+`python -m posttrain_forge.router.ope`,
+`python scripts/plot_router.py`, then `python scripts/check_claims.py`.
+
 ## License
 
 MIT — see `LICENSE`.
