@@ -1,0 +1,18 @@
+﻿# Python & packaging
+__pycache__/
+*.py[cod]
+dist/
+build/
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local experiment artifacts
+.env
+.env.*
+mlruns/
+mlartifacts/
+*.db
+benchmarks/results/tmp/
