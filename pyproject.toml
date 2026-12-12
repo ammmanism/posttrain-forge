@@ -82,5 +82,12 @@ warn_unused_ignores = true
 disallow_untyped_defs = true
 mypy_path = "src"
 
+# Heavy typed libraries: skip following imports into them (keeps mypy fast
+# in CPU CI; our own src/ code remains fully checked).
+[[tool.mypy.overrides]]
+module = ["torch.*", "torch", "transformers.*", "peft.*", "mlflow.*", "matplotlib.*", "pandas.*", "numpy.*"]
+follow_imports = "skip"
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
