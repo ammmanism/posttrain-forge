@@ -42,7 +42,7 @@ def extract_answer(text: str) -> str | None:
 def normalize_answer(text: str) -> str:
     """Canonicalize a numeric answer exactly (fractions/decimals/signs)."""
     s = text.strip()
-    s = s.replace("\\left", "").replace("\\right", "").replace("\\text", "")
+    s = s.replace("\\left", "").replace("\\right", "").replace("\\text", "").replace("\\%", "%")
     s = s.strip("$ ").replace(",", "").replace("−", "-").replace(" ", "")
     if s.endswith("%"):
         s = s[:-1]
