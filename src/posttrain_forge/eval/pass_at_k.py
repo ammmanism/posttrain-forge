@@ -134,7 +134,7 @@ def latency_percentiles(latencies_ms: Sequence[float]) -> LatencyPercentiles:
     """Exact percentile summary with linear interpolation (numpy default)."""
     if not latencies_ms:
         raise ValueError("latencies_ms must be non-empty")
-    values = np.asarray(latencies_ms, dtype=np.float64)
+    values: np.ndarray = np.asarray(latencies_ms, dtype=np.float64)
     return LatencyPercentiles(
         p50_ms=float(np.percentile(values, 50)),
         p95_ms=float(np.percentile(values, 95)),
