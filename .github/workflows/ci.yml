@@ -35,7 +35,7 @@ jobs:
           python -m pip install ruff mypy pytest pytest-cov httpx build twine
           python -m pip install --no-deps -e .
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install "mlflow>=3.0.0" lightgbm shap scipy fastapi uvicorn pandas matplotlib numpy
+          python -m pip install "mlflow>=3.0.0" lightgbm shap scipy fastapi uvicorn prometheus-client pandas matplotlib numpy
 
       - name: Ruff lint
         run: ruff check .
@@ -98,7 +98,7 @@ jobs:
         run: docker build -t posttrain-forge:ci .
 
       - name: Trivy vulnerability scan
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@master
         with:
           image-ref: posttrain-forge:ci
           format: table
