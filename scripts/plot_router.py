@@ -43,6 +43,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--calib-csv", default=str(DEFAULT_CALIB_CSV))
     parser.add_argument("--ope-csv", default=str(DEFAULT_OPE_CSV))
+    parser.add_argument(
+        "--dataset", default=None, help="Router corpus CSV (defaults to the committed one)"
+    )
+    parser.add_argument("--n-shap", type=int, default=200, help="Rows used for SHAP importance")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     args = parser.parse_args(argv)
     calib_path, ope_path = Path(args.calib_csv), Path(args.ope_csv)
@@ -53,7 +57,11 @@ def main(argv: list[str] | None = None) -> int:
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.6))
 
     # Panel 1: reliability diagram raw vs calibrated (OOF LightGBM probs).
-    dataset = REPO_ROOT / "benchmarks" / "data" / "router_queries.csv"
+    dataset = (
+        Path(args.dataset)
+        if args.dataset
+        else REPO_ROOT / "benchmarks" / "data" / "router_queries.csv"
+    )
     _ensure_dataset(dataset)
     from posttrain_forge.router.calibration import (
         apply_calibrator,
@@ -90,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     from posttrain_forge.router.ope import fit_best_router_for_plot
 
     explainer, test_texts, _ = fit_best_router_for_plot(dataset, "lightgbm", seed=7)
+    test_texts = test_texts[: max(1, args.n_shap)]
     import shap
 
     features = explainer.pipeline.named_steps["features"].transform(test_texts)

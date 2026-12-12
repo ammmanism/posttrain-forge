@@ -156,12 +156,18 @@ def test_p99_inference_latency_under_5ms(cv_results: tuple[Path, Path]) -> None:
 
 
 def test_end_to_end_train_and_plot(tmp_path: Path) -> None:
-    """train_router.py + plot_router.py complete cleanly on the real dataset."""
-    dataset = REPO_ROOT / "benchmarks" / "data" / "router_queries.csv"
+    """train_router.py + plot_router.py complete cleanly on a tiny corpus.
+
+    Tiny synthetic dataset (CPU-Safe CI invariant): LightGBM tests must stay
+    fast on CI; committed repo manifests come from the full seeded run.
+    """
+    dataset = tmp_path / "router_queries.csv"
     subprocess.run(
         [
             sys.executable,
             str(REPO_ROOT / "benchmarks" / "data" / "build_router_dataset.py"),
+            "--n",
+            "500",
             "--out",
             str(dataset),
         ],
@@ -181,6 +187,12 @@ def test_end_to_end_train_and_plot(tmp_path: Path) -> None:
             "-m",
             "posttrain_forge.router.train_router",
             "--no-mlflow",
+            "--dataset",
+            str(dataset),
+            "--splits",
+            "3",
+            "--families",
+            "logreg,lightgbm",
             "--out",
             str(cv_csv),
             "--calib-out",
@@ -194,7 +206,15 @@ def test_end_to_end_train_and_plot(tmp_path: Path) -> None:
     )
     assert train.returncode == 0, train.stderr
     ope = subprocess.run(
-        [sys.executable, "-m", "posttrain_forge.router.ope", "--out", str(ope_csv)],
+        [
+            sys.executable,
+            "-m",
+            "posttrain_forge.router.ope",
+            "--dataset",
+            str(dataset),
+            "--out",
+            str(ope_csv),
+        ],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
@@ -207,6 +227,8 @@ def test_end_to_end_train_and_plot(tmp_path: Path) -> None:
         [
             sys.executable,
             "scripts/plot_router.py",
+            "--dataset",
+            str(dataset),
             "--calib-csv",
             str(calib_csv),
             "--ope-csv",
@@ -222,4 +244,4 @@ def test_end_to_end_train_and_plot(tmp_path: Path) -> None:
     )
     assert plot.returncode == 0, plot.stderr
     assert png.is_file() and png.stat().st_size > 0
-    assert time.perf_counter() - start < 600.0
+    assert time.perf_counter() - start < 120.0

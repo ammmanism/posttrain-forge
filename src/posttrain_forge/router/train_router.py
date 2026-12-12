@@ -246,6 +246,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--splits", type=int, default=5)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument(
+        "--families",
+        default="logreg,lightgbm,histgbm_xgb",
+        help="Comma-separated model families to cross-validate",
+    )
     parser.add_argument("--no-mlflow", action="store_true")
     args = parser.parse_args(argv)
     dataset = Path(args.dataset)
@@ -255,6 +260,7 @@ def main(argv: list[str] | None = None) -> int:
         build_main(["--out", str(dataset)])
     metrics, calib, winner = run_cv(
         dataset,
+        families=tuple(f.strip() for f in args.families.split(",")),
         n_splits=args.splits,
         seed=args.seed,
         out_csv=Path(args.out),
