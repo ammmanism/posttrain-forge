@@ -1,0 +1,22 @@
+{{- if .Values.inferencePool.enabled }}
+# Gateway API Inference Extension (GA) InferencePool for vLLM/Envoy inference
+# gateways. Requires the inference.networking.k8s.io/v1 CRDs to be installed.
+apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: {{ .Values.inferencePool.name }}
+  labels:
+    {{- include "posttrain-forge.labels" . | nindent 4 }}
+spec:
+  targetPorts:
+    - number: {{ .Values.inferencePool.targetPort }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "posttrain-forge.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  {{- if .Values.inferencePool.endpointPicker.enabled }}
+  endpointPickerRef:
+    name: {{ .Values.inferencePool.endpointPicker.name }}
+    failureMode: {{ .Values.inferencePool.endpointPicker.failureMode }}
+  {{- end }}
+{{- end }}

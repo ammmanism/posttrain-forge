@@ -1,0 +1,42 @@
+services:
+  posttrain-forge-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: posttrain-forge:local
+    container_name: posttrain-forge-api
+    ports:
+      - "8080:8080"
+    environment:
+      - POSTTRAIN_FORGE_CHAMPION_VERSION=${POSTTRAIN_FORGE_CHAMPION_VERSION:-unregistered}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: posttrain-forge-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - posttrain-forge-api
+
+  mlflow-ui:
+    image: ghcr.io/mlflow/mlflow:v3.18.1
+    container_name: posttrain-forge-mlflow-ui
+    profiles: ["mlflow"]
+    command: ["server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////mlflow/mlflow.db"]
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    depends_on:
+      - posttrain-forge-api
+
+volumes:
+  mlflow-data:
