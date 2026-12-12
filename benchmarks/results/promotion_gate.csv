@@ -1,0 +1,2 @@
+model_name,challenger_version,champion_before,champion_after,previous_after,decision,delta,ci_low,ci_high,mcnemar_p,baseline_pass1_pct,candidate_pass1_pct,baseline_json_pct,candidate_json_pct,candidate_p99_ms,slo_p99_ms,reasons,git_sha
+posttrain-forge-tiny-lm,2,1,2,1,APPROVED,0.15,0.07,0.23,0.00044,55.0,70.0,96.0,97.5,180.0,500.0,,f2b7ac1

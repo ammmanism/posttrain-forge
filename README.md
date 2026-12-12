@@ -138,6 +138,28 @@ OPE baselines (USD per 1,000 queries @ accuracy): `always_frontier`
 `python -m posttrain_forge.router.ope`,
 `python scripts/plot_router.py`, then `python scripts/check_claims.py`.
 
+## Statistical promotion gate (MLflow 3 @champion)
+
+<!-- CLAIM: file=benchmarks/results/promotion_gate.csv -->
+<!-- CLAIM: file=assets/promotion_gate_report.png -->
+
+![Promotion gate report](assets/promotion_gate_report.png)
+
+Paired bootstrap (10,000 resamples) + exact McNemar gate on a seeded
+synthetic genuine-win demo (n=200 paired outcomes). Backing manifest:
+`benchmarks/results/promotion_gate.csv`. All four invariants must pass
+(delta>0 with CI-low>0, McNemar p<0.05, JSON validity non-regressing,
+candidate P99 <= SLO) or the challenger is tagged FAILED and `@champion`
+is untouched; `python -m posttrain_forge.eval.promote rollback` restores
+`@previous`.
+
+| n | baseline Pass@1 % | candidate Pass@1 % | delta | 95% CI | McNemar p | candidate P99 ms | SLO ms | decision |
+|---:|---:|---:|---:|---|---:|---:|---:|---|
+| 200 | 55.0 | 70.0 | 0.15 | [0.07, 0.23] | 0.00044 | 180.0 | 500.0 | APPROVED |
+
+Regenerate with `python -m posttrain_forge.eval.promote demo` and
+`python scripts/plot_gate.py`, then `python scripts/check_claims.py`.
+
 ## License
 
 MIT — see `LICENSE`.
