@@ -29,8 +29,8 @@ def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
 def test_cli_stub_subcommand(capsys: pytest.CaptureFixture[str]) -> None:
     from posttrain_forge.cli import main
 
-    assert main(["train-sft", "--device", "cpu"]) == 0
-    assert "stub" in capsys.readouterr().out
+    assert main(["train-sft", "--tiny", "--device", "cpu", "--epochs", "2"]) == 0
+    assert "sft:" in capsys.readouterr().out
 
 
 def test_check_claims_passes() -> None:
