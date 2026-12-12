@@ -64,6 +64,29 @@ See `AGENTS.md` for the binding engineering contracts (branch/PR protocol,
 "No CSV, No Claim", CPU-safe CI invariant, sandbox safety law) and
 `.github/PULL_REQUEST_TEMPLATE.md` for the PR checklist.
 
+## LoRA vs. NF4 QLoRA ablation (tiny CPU smoke)
+
+<!-- CLAIM: file=benchmarks/results/lora_vs_qlora.csv -->
+<!-- CLAIM: file=assets/lora_vs_qlora_tradeoff.png -->
+
+![LoRA vs NF4 QLoRA tradeoff](assets/lora_vs_qlora_tradeoff.png)
+
+These numbers come from a seeded tiny-model CPU smoke run (12 steps,
+`--tiny`) on random tokens — loss near `ln(vocab)` is expected; this verifies
+parameter/memory accounting and training plumbing, **not** model quality.
+Backing manifest: `benchmarks/results/lora_vs_qlora.csv`
+(`git_sha` in the CSV is the code state the run was generated from).
+
+| method | trainable_params | trainable_pct | peak_memory_mb | tokens_per_sec | final_eval_loss | eval_perplexity |
+|---|---:|---:|---:|---:|---:|---:|
+| full_sft | 115072 | 100.0 | 0.4702 | 314.73 | 5.584186 | 266.1835 |
+| lora_r8 | 19424 | 14.4421 | 0.5443 | 3680.12 | 5.573275 | 263.2949 |
+| lora_r16 | 38848 | 25.2391 | 0.6184 | 3438.85 | 5.578236 | 264.6045 |
+| qlora_nf4_r16 | 38848 | 24.7856 | 0.3456 | 2554.44 | 5.581938 | 265.5858 |
+
+Regenerate with `python -m posttrain_forge.training.lora_qlora --tiny` and
+`python scripts/plot_lora_qlora.py`, then `python scripts/check_claims.py`.
+
 ## License
 
 MIT — see `LICENSE`.
