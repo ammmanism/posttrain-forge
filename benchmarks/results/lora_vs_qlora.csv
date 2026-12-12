@@ -1,0 +1,5 @@
+method,trainable_params,trainable_pct,peak_memory_mb,tokens_per_sec,final_eval_loss,eval_perplexity,hardware,git_sha
+full_sft,115072,100.0,0.4702,314.73,5.584186,266.1835,cpu,648987d
+lora_r8,19424,14.4421,0.5443,3680.12,5.573275,263.2949,cpu,648987d
+lora_r16,38848,25.2391,0.6184,3438.85,5.578236,264.6045,cpu,648987d
+qlora_nf4_r16,38848,24.7856,0.3456,2554.44,5.581938,265.5858,cpu,648987d

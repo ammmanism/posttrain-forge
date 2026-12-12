@@ -27,16 +27,17 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      # CPU-Safe CI Invariant (see AGENTS.md): install the package with
-      # --no-deps plus dev tools only, so the gate runs in seconds on
-      # ubuntu-latest. Heavy deps (torch, transformers, ...) live in the
-      # [cuda] extra and are exercised on GPU machines, not here. The smoke
-      # test only imports the package, so it needs no heavy deps.
-      - name: Install dev tools and package (no heavy deps)
+      # CPU-Safe CI Invariant (see AGENTS.md): heavy GPU extras (transformers,
+      # peft, bitsandbytes) stay in [cuda]; the gate installs CPU torch +
+      # MLflow so masking/LoRA/NF4/tracking tests run for real on
+      # ubuntu-latest (tiny synthetic models, well under 60s of test time).
+      - name: Install dev tools, CPU torch, MLflow, and package
         run: |
           python -m pip install --upgrade pip
           python -m pip install ruff mypy pytest pytest-cov httpx build twine
           python -m pip install --no-deps -e .
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "mlflow>=3.0.0" pandas matplotlib numpy
 
       - name: Ruff lint
         run: ruff check .

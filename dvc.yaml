@@ -1,0 +1,29 @@
+stages:
+  sft_ablation:
+    cmd: python -m posttrain_forge.training.lora_qlora --tiny --output benchmarks/results/lora_vs_qlora.csv
+    deps:
+      - src/posttrain_forge/training/lora_qlora.py
+      - src/posttrain_forge/training/tiny_lm.py
+      - src/posttrain_forge/training/pretrain.py
+    params:
+      - seed
+    outs:
+      - benchmarks/results/lora_vs_qlora.csv
+  rl_posttrain:
+    cmd: python scripts/plot_lora_qlora.py --csv benchmarks/results/lora_vs_qlora.csv --out assets/lora_vs_qlora_tradeoff.png
+    deps:
+      - scripts/plot_lora_qlora.py
+      - benchmarks/results/lora_vs_qlora.csv
+    outs:
+      - assets/lora_vs_qlora_tradeoff.png
+  train_router:
+    cmd: python scripts/check_claims.py
+    deps:
+      - scripts/check_claims.py
+      - benchmarks/results/lora_vs_qlora.csv
+  eval_gate:
+    cmd: python -m pytest tests/test_smoke.py tests/test_lora_nf4.py -q
+    deps:
+      - tests/test_smoke.py
+      - tests/test_lora_nf4.py
+      - benchmarks/results/lora_vs_qlora.csv
