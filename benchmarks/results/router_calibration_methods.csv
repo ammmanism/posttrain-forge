@@ -1,0 +1,7 @@
+model_family,calibration_method,brier_calibrated,ece_calibrated,roc_auc_calibrated
+logreg,isotonic,0.159657,0.0,0.809064
+logreg,platt,0.160514,0.004392,0.801393
+lightgbm,isotonic,0.160535,0.0,0.809392
+lightgbm,platt,0.168522,0.057275,0.802185
+histgbm_xgb,isotonic,0.159452,0.0,0.812262
+histgbm_xgb,platt,0.163503,0.032933,0.804776

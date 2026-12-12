@@ -85,7 +85,7 @@ mypy_path = "src"
 # Heavy typed libraries: skip following imports into them (keeps mypy fast
 # in CPU CI; our own src/ code remains fully checked).
 [[tool.mypy.overrides]]
-module = ["torch.*", "torch", "transformers.*", "peft.*", "mlflow.*", "matplotlib.*", "pandas.*", "numpy.*"]
+module = ["torch.*", "torch", "transformers.*", "peft.*", "mlflow.*", "matplotlib.*", "pandas.*", "numpy.*", "sklearn.*", "sklearn", "shap.*", "shap", "lightgbm.*", "lightgbm", "xgboost.*", "xgboost"]
 follow_imports = "skip"
 ignore_missing_imports = true
 
