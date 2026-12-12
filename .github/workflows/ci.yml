@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: lint / typecheck / test / check-claims (CPU-safe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # CPU-Safe CI Invariant (see AGENTS.md): install the package with
+      # --no-deps plus dev tools only, so the gate runs in seconds on
+      # ubuntu-latest. Heavy deps (torch, transformers, ...) live in the
+      # [cuda] extra and are exercised on GPU machines, not here. The smoke
+      # test only imports the package, so it needs no heavy deps.
+      - name: Install dev tools and package (no heavy deps)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ruff mypy pytest pytest-cov httpx build twine
+          python -m pip install --no-deps -e .
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Mypy typecheck
+        run: mypy src/
+
+      - name: Pytest
+        run: pytest -v
+
+      - name: Claim-verification gate (No CSV, No Claim)
+        run: python scripts/check_claims.py

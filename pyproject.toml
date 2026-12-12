@@ -1,0 +1,86 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "posttrain-forge"
+version = "0.1.0"
+description = "Post-training, RL, and routing platform for open language models"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ammmanism" }]
+keywords = ["llm", "post-training", "sft", "rlvr", "lora", "mlops"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+]
+dependencies = [
+    "torch",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "lightgbm",
+    "shap",
+    "scipy",
+    "mlflow>=3.0.0",
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "matplotlib",
+    "prometheus-client",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+cuda = [
+    "peft",
+    "bitsandbytes",
+    "transformers",
+    "datasets",
+    "accelerate",
+    "xgboost",
+]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "httpx",
+    "build",
+    "twine",
+]
+
+[project.scripts]
+posttrain-forge = "posttrain_forge.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ammmanism/posttrain-forge"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/posttrain_forge"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM", "RET"]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+warn_unused_ignores = true
+disallow_untyped_defs = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
