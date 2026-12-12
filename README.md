@@ -87,6 +87,27 @@ Backing manifest: `benchmarks/results/lora_vs_qlora.csv`
 Regenerate with `python -m posttrain_forge.training.lora_qlora --tiny` and
 `python scripts/plot_lora_qlora.py`, then `python scripts/check_claims.py`.
 
+## GRPO-family RLVR smoke (DAPO variant)
+
+<!-- CLAIM: file=benchmarks/results/grpo_dpo_runs.csv -->
+<!-- CLAIM: file=assets/grpo_dpo_dapo_curves.png -->
+
+![GRPO DPO DAPO curves](assets/grpo_dpo_dapo_curves.png)
+
+Seeded tiny-CPU smoke (15 steps, group size 8, digit-answer task, candidate
+tokens restricted to digits + end marker). Drift is exactly 0 because rollout
+and trainer share one engine in this harness; with a separate rollout engine
+it measures their log-prob divergence. Backing manifest:
+`benchmarks/results/grpo_dpo_runs.csv`.
+
+| step | mean_reward | kl_divergence | policy_entropy | filtered_group_ratio | drift_max |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0.09375 | 0.0 | 5.55136 | 0.0 | 0.0 |
+| 14 | 0.5625 | 2.835346 | 5.178935 | 0.0 | 0.0 |
+
+Regenerate with `python -m posttrain_forge.rl.grpo --smoke` and
+`python scripts/plot_rl_curves.py`, then `python scripts/check_claims.py`.
+
 ## License
 
 MIT — see `LICENSE`.
