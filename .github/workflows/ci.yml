@@ -13,8 +13,101 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: lint / typecheck / test / check-claims (CPU-safe)
+  quality:
+    name: Quality & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # CPU-Safe CI Invariant: CPU torch + MLflow + router deps so the full
+      # suite runs for real on ubuntu-latest with tiny synthetic data.
+      - name: Install dev tools, CPU torch, MLflow, and package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ruff mypy pytest pytest-cov httpx build twine
+          python -m pip install --no-deps -e .
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "mlflow>=3.0.0" lightgbm shap scipy fastapi uvicorn prometheus-client pandas matplotlib numpy
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Mypy typecheck
+        run: mypy src/
+
+      - name: Pytest with coverage gate
+        run: pytest -v --cov=src --cov-fail-under=80
+
+      - name: Claim-verification gate (No CSV, No Claim)
+        run: python scripts/check_claims.py
+
+      - name: Notebook JSON validity
+        run: python -m json.tool notebooks/run_a100_posttrain_suite.ipynb > /dev/null
+
+  kubernetes:
+    name: Kubernetes & Helm Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+
+      - name: Install kubeconform
+        run: |
+          curl -fsSL -o kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar -xzf kubeconform.tar.gz kubeconform
+          sudo mv kubeconform /usr/local/bin/kubeconform
+
+      - name: Helm lint
+        run: helm lint infra/helm/posttrain-forge
+
+      - name: Validate default manifests (strict)
+        run: helm template posttrain-forge infra/helm/posttrain-forge | kubeconform -strict -summary
+
+      - name: Validate GPU + InferencePool profile
+        run: helm template posttrain-forge infra/helm/posttrain-forge --set gpu.enabled=true --set inferencePool.enabled=true | kubeconform -strict -ignore-missing-schemas -summary
+
+  container:
+    name: Container & Security Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate compose file
+        run: docker compose config -q
+
+      - name: Build image (smoke)
+        run: docker build -t posttrain-forge:ci .
+
+      - name: Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: posttrain-forge:ci
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+
+  package:
+    name: Package Build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,29 +120,8 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      # CPU-Safe CI Invariant (see AGENTS.md): heavy GPU extras (transformers,
-      # peft, bitsandbytes) stay in [cuda]; the gate installs CPU torch +
-      # MLflow so masking/LoRA/NF4/tracking tests run for real on
-      # ubuntu-latest (tiny synthetic models, well under 60s of test time).
-      - name: Install dev tools, CPU torch, MLflow, and package
+      - name: Build and check distributions
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install ruff mypy pytest pytest-cov httpx build twine
-          python -m pip install --no-deps -e .
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install "mlflow>=3.0.0" lightgbm shap scipy pandas matplotlib numpy
-
-      - name: Ruff lint
-        run: ruff check .
-
-      - name: Ruff format check
-        run: ruff format --check .
-
-      - name: Mypy typecheck
-        run: mypy src/
-
-      - name: Pytest
-        run: pytest -v
-
-      - name: Claim-verification gate (No CSV, No Claim)
-        run: python scripts/check_claims.py
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*

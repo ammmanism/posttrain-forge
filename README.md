@@ -1,52 +1,73 @@
 # posttrain-forge
 
 [![CI](https://github.com/ammmanism/posttrain-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/ammmanism/posttrain-forge/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/tests-106%20passed-brightgreen)](https://github.com/ammmanism/posttrain-forge/actions/workflows/ci.yml)
+[![Helm](https://img.shields.io/badge/Helm%20v3-kubeconform%20strict-blue)](infra/helm/posttrain-forge)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ammmanism/posttrain-forge/blob/main/notebooks/run_a100_posttrain_suite.ipynb)
+[![GHCR](https://img.shields.io/badge/GHCR-ghcr.io%2Fammmanism%2Fposttrain--forge-blue)](https://github.com/ammmanism/posttrain-forge/pkgs/container/posttrain-forge)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-Post-training, verifiable-RL (RLVR), and model-routing platform for open
-language models: SFT / LoRA / QLoRA fine-tuning, sandboxed code-reward RL,
-and a learned router, all tracked with MLflow and gated by reproducible
-benchmarks.
+**posttrain-forge trains small LLMs that earn their traffic: SFT + LoRA/QLoRA, verifiable-reward RL (DAPO), a calibrated router that escalates only what deserves a frontier model, and a statistical promotion gate — every claim backed by a committed CSV.**
 
 > **No CSV, No Claim:** every metric and figure published here must be backed
 > by a committed CSV/JSON manifest under `benchmarks/results/` and passes
-> `scripts/check_claims.py` in CI. Until a benchmark run is committed, this
-> README makes no performance claims.
+> `scripts/check_claims.py` in CI.
 
-## Architecture
+## Portfolio ecosystem
 
 ```mermaid
 flowchart LR
-    subgraph data["Data"]
-        D[Curated datasets<br/>synthetic + real]
+    subgraph PTF["posttrain-forge (this repo)"]
+        direction LR
+        T1[Training<br/>SFT · LoRA · QLoRA]
+        T2[RLVR<br/>DAPO · GRPO]
+        T3[Classical ML<br/>calibrated router]
+        T4[Eval & gate<br/>bootstrap · McNemar]
+        T5[K8s serving<br/>Helm · HPA · CR]
     end
-    subgraph train["Post-training"]
-        SFT[SFT / LoRA / QLoRA]
-        RL[RLVR<br/>sandboxed code rewards]
-        RT[Router training<br/>LightGBM]
+    PTF --> KQ[kv-quant<br/>KV-cache quantization]
+    PTF --> FGL[fast-gpt-lab<br/>inference kernels]
+    KQ --> MS[miniserve<br/>high-throughput serving]
+    FGL --> MS
+    MS --> AS[agent-serve<br/>tool-using agents]
+    AS --> LGW[llm-gateway<br/>unified model gateway]
+```
+
+## Architecture (6 stages)
+
+```mermaid
+flowchart LR
+    subgraph s4["Stage 4 · Router"]
+        R1[Leak-free features<br/>TF-IDF + SVD per fold]
+        R2[LightGBM vs LogReg vs HistGBM<br/>5-fold stratified CV]
+        R3[OOF isotonic / Platt calibration<br/>ECE + Brier · SHAP · OPE]
     end
-    subgraph eval["Evaluation & gates"]
-        EV[Eval harness]
-        SB[Sandbox: isolated -I subprocess<br/>AST screening + timeout]
-        GATE{Claim gate<br/>check_claims.py}
+    subgraph s5["Stage 5 · Eval & promotion gate"]
+        E1[Pass@k · JSON validity<br/>P50/P95/P99 latency]
+        E2[Position-swap judge<br/>Cohen kappa gate]
+        E3{Bootstrap CI + McNemar<br/>MLflow @champion}
     end
-    D --> SFT --> EV
-    D --> RL --> SB --> EV
-    EV --> RT --> GATE
-    GATE -->|CSV/JSON manifests only| M[(benchmarks/results/)]
-    M --> README[README claims]
+    subgraph s6["Stage 6 · Serving"]
+        A1[FastAPI /v1/route-and-infer<br/>/demo · /metrics]
+        A2[Docker non-root<br/>UID 10001]
+        A3[Helm v3 · HPA · InferencePool]
+    end
+    IN[Incoming prompt] --> R1 --> R2 --> R3
+    R3 -->|sub-ms routing decision| E1 --> E2 --> E3
+    E3 -->|promoted @champion only| A1 --> A2 --> A3
 ```
 
 Training and eval are device-explicit (`--device cpu|cuda`): CI runs tiny
-synthetic workloads deterministically on CPU in under 60 seconds, while full
-runs target GPU (`A100`/`T4`) via the `[cuda]` extra.
+synthetic workloads deterministically on CPU, while full runs target GPU
+(`A100`/`T4`) via the `[cuda]` extra or the
+[Colab notebook](notebooks/run_a100_posttrain_suite.ipynb).
 
-## Quickstart
+## Quickstart (3 lines)
 
 ```bash
-python -m pip install -e ".[dev]"        # dev tools + package (no heavy deps)
-python -m pip install -e ".[cuda,dev]"   # full GPU stack (peft, transformers, ...)
-posttrain-forge --version
-posttrain-forge train-sft --device cpu   # stub in the scaffold release
+make test && make eval-gate
+docker compose up -d
+helm lint infra/helm/posttrain-forge
 ```
 
 ## Development

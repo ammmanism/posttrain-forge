@@ -1,0 +1,115 @@
+# Default values for the posttrain-forge chart.
+# This is a complete, commented reference: every knob used by the templates
+# lives here with its default.
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/ammmanism/posttrain-forge
+  pullPolicy: IfNotPresent
+  # Overrides the image tag (defaults to Chart.yaml appVersion).
+  tag: ""
+
+imagePullSecrets: []
+
+# Service account for the pods (created when serviceAccount.create is true).
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/path: /metrics
+  prometheus.io/port: "8080"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 10001
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: posttrain-forge.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: posttrain-forge-tls
+      hosts:
+        - posttrain-forge.example.com
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2Gi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  # Optional custom Prometheus metric target (requires prometheus-adapter).
+  customMetric:
+    enabled: false
+    name: posttrain_forge_http_requests_total
+    targetValue: "100"
+  stabilizationWindowSeconds: 300
+
+# Nightly statistical regression gate (CronJob). Runs `posttrain-forge eval-gate`.
+evalCronJob:
+  enabled: true
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+
+# Optional GPU profile: requests one NVIDIA GPU and adds GPU tolerations.
+gpu:
+  enabled: false
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+
+# Optional Gateway API Inference Extension pool (GA inference.networking.k8s.io/v1).
+inferencePool:
+  enabled: false
+  name: posttrain-forge-pool
+  targetPort: 8080
+  endpointPicker:
+    enabled: false
+    name: ""
+    failureMode: FailOpen
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  - name: POSTTRAIN_FORGE_CHAMPION_VERSION
+    value: "unregistered"
