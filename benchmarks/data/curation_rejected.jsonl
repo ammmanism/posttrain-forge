@@ -1,0 +1,36 @@
+{"sample_id": "inj-hygiene-empty", "stage": "hygiene", "reason_code": "EMPTY_RESPONSE", "detail": "empty assistant response"}
+{"sample_id": "inj-hygiene-loop", "stage": "hygiene", "reason_code": "REPETITIVE_LOOP", "detail": "4-gram repeated 6x: 'repeat this phrase again'"}
+{"sample_id": "inj-hygiene-json", "stage": "hygiene", "reason_code": "MALFORMED_FORMAT", "detail": "invalid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"}
+{"sample_id": "inj-hygiene-trunc", "stage": "hygiene", "reason_code": "TRUNCATED_OR_UNFINISHED", "detail": "unclosed code fence"}
+{"sample_id": "inj-exact-0", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-0"}
+{"sample_id": "inj-exact-1", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-1"}
+{"sample_id": "inj-exact-2", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-2"}
+{"sample_id": "inj-exact-3", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-3"}
+{"sample_id": "inj-exact-4", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-4"}
+{"sample_id": "inj-exact-5", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-5"}
+{"sample_id": "inj-exact-6", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-6"}
+{"sample_id": "inj-exact-7", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-7"}
+{"sample_id": "inj-exact-8", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-8"}
+{"sample_id": "inj-exact-9", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-9"}
+{"sample_id": "inj-exact-10", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-10"}
+{"sample_id": "inj-exact-11", "stage": "exact_dedup", "reason_code": "EXACT_DUPLICATE", "detail": "exact duplicate of base-11"}
+{"sample_id": "inj-near-0", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-20"}
+{"sample_id": "inj-near-1", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-21"}
+{"sample_id": "inj-near-2", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-22"}
+{"sample_id": "inj-near-3", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-23"}
+{"sample_id": "inj-near-4", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-24"}
+{"sample_id": "inj-near-5", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-25"}
+{"sample_id": "inj-near-6", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-26"}
+{"sample_id": "inj-near-7", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-27"}
+{"sample_id": "inj-near-8", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-28"}
+{"sample_id": "inj-near-9", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-29"}
+{"sample_id": "inj-near-10", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-30"}
+{"sample_id": "inj-near-11", "stage": "minhash_dedup", "reason_code": "NEAR_DUPLICATE", "detail": "jaccard=0.902 >= 0.85 vs base-31"}
+{"sample_id": "inj-contam-0", "stage": "decontamination", "reason_code": "EVAL_CONTAMINATION", "detail": "prompt shares 13-gram with eval set: 'alpha evaluation delta secret lambda item sigma benchmark kappa zeta evalsecret0 must recall'"}
+{"sample_id": "inj-contam-1", "stage": "decontamination", "reason_code": "EVAL_CONTAMINATION", "detail": "prompt shares 13-gram with eval set: 'alpha omega epsilon item contamination sigma zeta secret lambda benchmark evalsecret1 must recall'"}
+{"sample_id": "inj-contam-2", "stage": "decontamination", "reason_code": "EVAL_CONTAMINATION", "detail": "prompt shares 13-gram with eval set: 'alpha benchmark item heldout beta secret zeta evalsecret2 must recall exactly this heldout'"}
+{"sample_id": "inj-contam-3", "stage": "decontamination", "reason_code": "EVAL_CONTAMINATION", "detail": "prompt shares 13-gram with eval set: 'alpha theta contamination evaluation gamma sigma evalsecret3 must recall exactly this heldout phrase'"}
+{"sample_id": "inj-contam-4", "stage": "decontamination", "reason_code": "EVAL_CONTAMINATION", "detail": "prompt shares 13-gram with eval set: 'alpha item evaluation epsilon contamination secret sigma heldout evalsecret4 must recall exactly this'"}
+{"sample_id": "inj-contam-5", "stage": "decontamination", "reason_code": "EVAL_CONTAMINATION", "detail": "prompt shares 13-gram with eval set: 'beta item kappa lambda delta secret benchmark theta evalsecret5 must recall exactly this'"}
+{"sample_id": "inj-contam-6", "stage": "decontamination", "reason_code": "EVAL_CONTAMINATION", "detail": "prompt shares 13-gram with eval set: 'benchmark lambda heldout contamination theta sigma kappa evaluation zeta evalsecret6 must recall exactly'"}
+{"sample_id": "inj-contam-7", "stage": "decontamination", "reason_code": "EVAL_CONTAMINATION", "detail": "prompt shares 13-gram with eval set: 'alpha heldout sigma evalsecret7 must recall exactly this heldout phrase verbatim now please'"}
