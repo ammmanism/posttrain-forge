@@ -131,3 +131,64 @@ divergence before it silently biases every advantage-weighted update. In a
 single-engine harness $\delta_t\approx 0$ by construction (our smoke run:
 exactly 0); with a separate rollout engine, nonzero drift flags
 quantization/kernel mismatch rather than a learning signal.
+
+## 7. GSPO: sequence-level importance ratios
+
+Token-level GRPO ratios $\rho_t=\exp(\log\pi_\theta-\log\pi_{\mathrm{old}})_t$
+multiply independent per-token noise, so under precision perturbation their
+variance stays $O(\sigma^2)$ no matter the sequence length, and clipping
+saturates. GSPO instead defines one ratio per sequence,
+
+$$
+s_i(\theta)=\exp\!\Big(\tfrac{1}{|y_i|}\sum_t\big(\log\pi_\theta(y_{i,t}\mid\cdot)-\log\pi_{\mathrm{old}}(y_{i,t}\mid\cdot)\big)\Big),
+$$
+
+whose log is a **sample mean** of per-token log-ratios, so
+$\mathrm{Var}[\log s_i]=\sigma^2/|y_i|$: ratios concentrate as sequences grow
+(measured: std 0.032 vs 0.388 token-level at $T=128$). The clipped objective
+
+$$
+\mathcal{L}_{\mathrm{GSPO}}=-\frac{1}{N}\sum_i
+\min\big(s_i A_i,\ \mathrm{clip}(s_i,1-\epsilon_{\mathrm{low}},1+\epsilon_{\mathrm{high}})A_i\big)
+\;+\;\beta\,\widehat{\mathrm{KL}}_{k_3}
+$$
+
+is therefore far harder to clip-collapse. On SM<8.0 hardware (T4) the same
+policy runs in fp16 with a GradScaler and SDPA attention; reference log-probs
+reuse base weights via `disable_adapter()` rather than a second model copy.
+
+## 8. ORPO: single-stage odds-ratio preference optimization
+
+Let $\bar\ell_\theta(y)=\frac{1}{|y|}\sum_t\log\pi_\theta(y_t\mid\cdot)$ be the
+length-normalized log-probability and
+$\mathrm{odds}(y)=\frac{\exp(\bar\ell_\theta(y))}{1-\exp(\bar\ell_\theta(y))}$.
+ORPO folds preference learning into the SFT stage with no reference model:
+
+$$
+\mathcal{L}_{\mathrm{ORPO}}
+=\underbrace{-\bar\ell_\theta(y_w)}_{\mathcal{L}_{\mathrm{SFT}}}
++\lambda\,\Big[-\log\sigma\big(\log\mathrm{odds}(y_w)-\log\mathrm{odds}(y_l)\big)\Big].
+$$
+
+The first term keeps chosen likelihood high (generative anchoring normally
+provided by DPO's $\pi_{\mathrm{ref}}$); the second widens the chosen/rejected
+**odds** margin directly. Cost: one model, one stage, half the forwards of DPO.
+
+## 9. Observation-masked multi-turn policy gradients
+
+A trajectory interleaves model actions $a_t$ (thoughts, tool calls, final
+answer) with environment observations $o_t$ (`<tool_response>` blocks). The
+policy-gradient estimator must differentiate only through actions:
+
+$$
+\nabla_\theta J \approx \mathbb{E}\Big[\sum_t m_t\, A(\tau)\,
+\nabla_\theta\log\pi_\theta(a_t\mid h_t)\Big],
+\qquad
+m_t=\begin{cases}1,&\text{token }t\text{ is model-generated}\\0,&\text{prompt / observation}\end{cases}
+$$
+
+with turn-level credit $A(\tau)=R_{\mathrm{verify}}-\lambda_r\cdot(\text{redundant tool calls})$
+for the whole trajectory (GSPO sequence ratio over masked tokens, or DAPO
+token-level over the same mask). Training on observation tokens would teach
+the model to hallucinate tool outputs instead of calling tools — the mask is
+a hard invariant, verified by an exact zero-gradient check.
