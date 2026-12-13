@@ -387,6 +387,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", default="benchmarks/results/lora_vs_qlora.csv")
     parser.add_argument("--steps", type=int, default=12)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--methods",
+        default="full_sft,lora_r8,lora_r16,qlora_nf4_r16",
+        help="Comma-separated ablation methods to run (subset allowed)",
+    )
     args = parser.parse_args(argv)
     if args.backend == "peft":  # pragma: no cover - CUDA/GPU path
         if not args.model_name:
@@ -394,7 +399,12 @@ def main(argv: list[str] | None = None) -> int:
         build_peft_model(args.model_name, use_nf4=True)
         print("peft backend: model built (CUDA run not exercised in CPU CI)")
         return 0
-    rows = run_ablation(seed=args.seed, steps=args.steps, device=args.device)
+    methods = tuple(m.strip() for m in args.methods.split(",") if m.strip())
+    valid = {"full_sft", "lora_r8", "lora_r16", "qlora_nf4_r16"}
+    unknown = set(methods) - valid
+    if unknown or not methods:
+        parser.error(f"unknown methods {sorted(unknown)}; choose from {sorted(valid)}")
+    rows = run_ablation(methods=methods, seed=args.seed, steps=args.steps, device=args.device)
     path = write_csv(rows, Path(args.output))
     for row in rows:
         print(
