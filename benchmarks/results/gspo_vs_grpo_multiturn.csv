@@ -1,0 +1,3 @@
+algorithm,importance_ratio_std,clipped_fraction,precision_noise_stability,multiturn_win_rate_pct,avg_turns_to_solve
+grpo,0.387902,0.506348,0.720512,100.0,1.3333
+gspo,0.03196,0.0,0.96903,100.0,1.3333
