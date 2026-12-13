@@ -1,0 +1,7 @@
+stage,input_count,output_count,rejected_count
+raw,196,196,0
+hygiene,196,192,4
+exact_dedup,192,180,12
+minhash_dedup,180,168,12
+decontamination,168,160,8
+rft_verified_items,34,25,9

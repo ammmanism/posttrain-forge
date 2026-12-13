@@ -181,6 +181,32 @@ is untouched; `python -m posttrain_forge.eval.promote rollback` restores
 Regenerate with `python -m posttrain_forge.eval.promote demo` and
 `python scripts/plot_gate.py`, then `python scripts/check_claims.py`.
 
+## Auditable data curation & verified RFT
+
+<!-- CLAIM: file=benchmarks/results/data_curation_funnel.csv -->
+<!-- CLAIM: file=assets/data_curation_funnel.png -->
+
+![Data curation funnel](assets/data_curation_funnel.png)
+
+Zero-silent-drop curation (every rejection lands in
+`benchmarks/data/curation_rejected.jsonl` with a reason code) on a seeded
+demo corpus with deliberately injected adversarial rows — all caught:
+
+| stage | input | output | rejected |
+|---|---:|---:|---:|
+| raw | 196 | 196 | 0 |
+| hygiene | 196 | 192 | 4 |
+| exact_dedup | 192 | 180 | 12 |
+| minhash_dedup | 180 | 168 | 12 |
+| decontamination | 168 | 160 | 8 |
+| rft_verified_items | 34 | 25 | 9 |
+
+Catch rates on injected rows: exact 1.0, near-duplicate 1.0, hygiene 1.0,
+contamination 1.0 (contamination rate at the decontamination stage 0.0476).
+RFT emitted 48 verified SFT samples + 25 preference pairs from 91 sampled
+candidates. Backing manifest: `benchmarks/results/data_curation_funnel.csv`;
+regenerate with `python scripts/plot_curation.py`.
+
 ## License
 
 MIT — see `LICENSE`.
