@@ -207,6 +207,27 @@ RFT emitted 48 verified SFT samples + 25 preference pairs from 91 sampled
 candidates. Backing manifest: `benchmarks/results/data_curation_funnel.csv`;
 regenerate with `python scripts/plot_curation.py`.
 
+## GSPO vs GRPO stability & multi-turn gym
+
+<!-- CLAIM: file=benchmarks/results/gspo_vs_grpo_multiturn.csv -->
+<!-- CLAIM: file=assets/gspo_multiturn_stability.png -->
+
+![GSPO multiturn stability](assets/gspo_multiturn_stability.png)
+
+Seeded precision-noise simulation (FP16-vs-FP32 log-ratio perturbation,
+128-token sequences) + multi-turn gym training (math/lookup envs, 4 steps).
+Backing manifest: `benchmarks/results/gspo_vs_grpo_multiturn.csv`.
+
+| algorithm | importance_ratio_std | clipped_fraction | precision_noise_stability | multiturn_win_rate_pct | avg_turns_to_solve |
+|---|---:|---:|---:|---:|---:|
+| grpo | 0.387902 | 0.506348 | 0.720512 | 100.0 | 1.3333 |
+| gspo | 0.031960 | 0.0 | 0.969030 | 100.0 | 1.3333 |
+
+Sequence-level ratios concentrate (~1/√T variance), so GSPO's ratio std is
+~12× lower and nothing clips under the same noise (see `docs/math_foundations.md`).
+T4 (SM 7.5) runs use fp16 + GradScaler + SDPA per `resolve_precision`.
+Regenerate with `python scripts/plot_gspo_multiturn.py`.
+
 ## License
 
 MIT — see `LICENSE`.
