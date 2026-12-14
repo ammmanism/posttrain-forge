@@ -256,6 +256,30 @@ T4-friendly (sampled-token + chunked top-64, no `[B,T,V]` blow-up).
 Regenerate with `python benchmarks/bench_integration.py` and
 `python scripts/plot_integration.py`.
 
+## Test-time scaling & verifier headroom
+
+<!-- CLAIM: file=benchmarks/results/test_time_scaling.csv -->
+<!-- CLAIM: file=assets/test_time_scaling_frontier.png -->
+
+![Test-time scaling frontier](assets/test_time_scaling_frontier.png)
+
+Seeded candidate-pool simulation (240 prompts, nested pools to N=16;
+Pass@1 = 46.25%). Backing manifest: `benchmarks/results/test_time_scaling.csv`.
+
+| method | N | accuracy % | $/1k queries | headroom capture | verifier ρ |
+|---|---:|---:|---:|---:|---:|
+| oracle_upper_bound | 16 | 99.1667 | 6.4 | 1.0 | 1.0 |
+| bon_verifiable | 16 | 99.1667 | 6.4 | 1.0 | 1.0 |
+| bon_noisy_rm | 16 | 67.5 | 6.4 | 0.401575 | 0.234317 |
+| majority_vote | 16 | 62.9167 | 6.4 | 0.314961 | 0.234317 |
+| fusion | 16 | 66.25 | 6.6 | 0.377953 | 0.234317 |
+| rlvr_single_pass | 1 | 68.3333 | 0.4 | 0.0 | 0.234317 |
+
+Decision rule: at verifier ρ=1.0 BoN scales cleanly to the oracle ceiling;
+at ρ≈0.23 noisy BoN/fusion plateau while single-pass RLVR wins per dollar.
+Regenerate with `python benchmarks/bench_tts_scaling.py` and
+`python scripts/plot_tts.py`.
+
 ## License
 
 MIT — see `LICENSE`.
