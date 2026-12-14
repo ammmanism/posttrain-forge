@@ -1,0 +1,9 @@
+method,math_accuracy_pct,code_accuracy_pct,json_accuracy_pct,mean_accuracy_pct,see_saw_gap_pct
+specialist_math_only,100.0,25.0,0.0,41.6667,100.0
+specialist_code_only,25.0,100.0,0.0,41.6667,100.0
+specialist_json_only,50.0,25.0,100.0,58.3333,75.0
+linear_soup,50.0,75.0,66.6667,63.8889,25.0
+ties,50.0,75.0,0.0,41.6667,75.0
+dare_ties,25.0,50.0,0.0,25.0,50.0
+heterogeneous_rank_svd_merge,50.0,75.0,66.6667,63.8889,25.0
+on_policy_distillation,75.0,50.0,66.6667,63.8889,25.0

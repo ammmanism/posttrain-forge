@@ -228,6 +228,34 @@ Sequence-level ratios concentrate (~1/√T variance), so GSPO's ratio std is
 T4 (SM 7.5) runs use fp16 + GradScaler + SDPA per `resolve_precision`.
 Regenerate with `python scripts/plot_gspo_multiturn.py`.
 
+## Specialist integration: merging + on-policy distillation
+
+<!-- CLAIM: file=benchmarks/results/specialist_integration.csv -->
+<!-- CLAIM: file=assets/specialist_integration_frontier.png -->
+
+![Specialist integration frontier](assets/specialist_integration_frontier.png)
+
+Tiny specialists (Math r8, Code r16, JSON r4) LoRA-trained on a
+syntax-pretrained base, evaluated cross-task by multiple-choice completion
+scoring. Backing manifest: `benchmarks/results/specialist_integration.csv`.
+
+| method | math % | code % | json % | mean % | see-saw gap % |
+|---|---:|---:|---:|---:|---:|
+| specialist_math_only | 100.0 | 25.0 | 0.0 | 41.6667 | 100.0 |
+| specialist_code_only | 25.0 | 100.0 | 0.0 | 41.6667 | 100.0 |
+| specialist_json_only | 50.0 | 25.0 | 100.0 | 58.3333 | 75.0 |
+| linear_soup | 50.0 | 75.0 | 66.6667 | 63.8889 | 25.0 |
+| ties | 50.0 | 75.0 | 0.0 | 41.6667 | 75.0 |
+| dare_ties | 25.0 | 50.0 | 0.0 | 25.0 | 50.0 |
+| heterogeneous_rank_svd_merge | 50.0 | 75.0 | 66.6667 | 63.8889 | 25.0 |
+| on_policy_distillation | 75.0 | 50.0 | 66.6667 | 63.8889 | 25.0 |
+
+Soup/SVD/OPD recover the see-saw (gap 100→25, mean 41.7→63.9); aggressive
+TIES trimming (keep 20%) loses the JSON specialist here. Reverse-KL OPD is
+T4-friendly (sampled-token + chunked top-64, no `[B,T,V]` blow-up).
+Regenerate with `python benchmarks/bench_integration.py` and
+`python scripts/plot_integration.py`.
+
 ## License
 
 MIT — see `LICENSE`.
