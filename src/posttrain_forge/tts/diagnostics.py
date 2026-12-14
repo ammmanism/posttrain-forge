@@ -16,7 +16,7 @@ import numpy as np
 def _average_ranks(values: np.ndarray) -> np.ndarray:
     """1-based ranks with ties averaged (matches scipy.stats.rankdata)."""
     order = np.argsort(values, kind="mergesort")
-    ranks = np.empty(len(values), dtype=np.float64)
+    ranks: np.ndarray = np.empty(len(values), dtype=np.float64)
     sorted_values = values[order]
     i = 0
     while i < len(values):
@@ -31,14 +31,14 @@ def _average_ranks(values: np.ndarray) -> np.ndarray:
 
 def spearman_rho(x: Sequence[float], y: Sequence[float]) -> float:
     """Spearman rank correlation (Pearson on average ranks)."""
-    x_arr = np.asarray(x, dtype=np.float64).ravel()
-    y_arr = np.asarray(y, dtype=np.float64).ravel()
+    x_arr: np.ndarray = np.asarray(x, dtype=np.float64).ravel()
+    y_arr: np.ndarray = np.asarray(y, dtype=np.float64).ravel()
     if x_arr.shape != y_arr.shape or x_arr.size < 2:
         raise ValueError("x and y must be equally long with >= 2 points")
     rx = _average_ranks(x_arr)
     ry = _average_ranks(y_arr)
-    rx_c = rx - rx.mean()
-    ry_c = ry - ry.mean()
+    rx_c: np.ndarray = rx - rx.mean()
+    ry_c: np.ndarray = ry - ry.mean()
     denom = float(np.sqrt((rx_c**2).sum() * (ry_c**2).sum()))
     if denom == 0.0:
         return 0.0
@@ -47,8 +47,8 @@ def spearman_rho(x: Sequence[float], y: Sequence[float]) -> float:
 
 def kendall_tau(x: Sequence[float], y: Sequence[float]) -> float:
     """Kendall tau-b with tie correction (matches scipy.stats.kendalltau)."""
-    x_arr = np.asarray(x, dtype=np.float64).ravel()
-    y_arr = np.asarray(y, dtype=np.float64).ravel()
+    x_arr: np.ndarray = np.asarray(x, dtype=np.float64).ravel()
+    y_arr: np.ndarray = np.asarray(y, dtype=np.float64).ravel()
     if x_arr.shape != y_arr.shape or x_arr.size < 2:
         raise ValueError("x and y must be equally long with >= 2 points")
     concordant = 0
