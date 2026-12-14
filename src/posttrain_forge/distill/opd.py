@@ -66,7 +66,8 @@ def _topk_kl_chunk(
     masked_t = torch.where(union, teacher_logits.float(), neg_inf)
     logp_s = torch.log_softmax(masked_s, dim=-1)
     logp_t = torch.log_softmax(masked_t, dim=-1)
-    kl = (logp_s.exp() * (logp_s - logp_t)).sum(dim=-1)
+    diff = torch.where(union, logp_s - logp_t, torch.zeros_like(logp_s))
+    kl = (logp_s.exp() * diff).sum(dim=-1)
     return kl.mean()
 
 
@@ -301,7 +302,9 @@ def distill_fixed_batch(
         student_logps, student_logits = _completion_logps(student, input_ids, first_completion)
         with torch.no_grad():
             teacher_logps, teacher_logits = _completion_logps(teacher, input_ids, first_completion)
-        kl_value = float(reverse_kl_estimate(student_logps.detach(), teacher_logps).item())
+        # Report the true (non-negative) top-k KL on this fixed batch,
+        # regardless of which estimator drives the gradient.
+        kl_value = float(topk_reverse_kl(student_logits.detach(), teacher_logits, k=top_k).item())
         history.append(kl_value)
         if estimator == "reinforce":
             loss = opd_reinforce_loss(student_logps, teacher_logps)
